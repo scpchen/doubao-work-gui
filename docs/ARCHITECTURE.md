@@ -40,6 +40,14 @@
 - 会话切换：使用 URL hash（`#/s/<id>`，ID 允许 `[A-Za-z0-9_-]`），刷新页面自动恢复；历史消息由 `/api/sessions/:id/messages` 提供。
 - 本地偏好：`runtime`、`permission`、`model`、`effort`、`workspace`、`theme` 等保存在 `localStorage`；默认 `permission=FullAccess`，每次发送前要求用户在确认弹窗里确认。
 
+### 主题（深浅色）
+
+- 偏好保存在 `localStorage` 的 `dwg.prefs.theme`，取值 `system`（默认）| `light` | `dark`。
+- `index.html` 在加载 `style.css` 之前有一段内联脚本，读取该偏好并结合 `prefers-color-scheme` 提前设置 `data-theme` 与 `color-scheme`，避免深色系统下首屏闪白。
+- `style.css` 顶部 `:root` 定义浅色 CSS 变量；`:root[data-theme="dark"]` 提供深色覆盖；`@media (prefers-color-scheme: dark) { :root[data-theme="system"] { ... } }` 负责跟随系统。除二维码白底、Logo 渐变、代码块等少量固定色外，界面颜色都来自变量。
+- `app.js` 的 `applyTheme()` 根据偏好与 `window.matchMedia('(prefers-color-scheme: dark)')` 计算实际主题，写入 `data-theme`、`data-resolved-theme` 与 `color-scheme`；监听系统主题变化事件，在「跟随系统」模式下自动更新。
+- 设置弹层「外观」的三个按钮会即时预览：取消或关闭弹层时还原，保存后写入偏好并在下次打开时生效。
+
 ### 脚本与工具
 
 | 文件 | 作用 |

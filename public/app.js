@@ -6,7 +6,7 @@
   const icon = (name, cls = '') => `<svg class="ic ${cls}"><use href="#i-${name}"/></svg>`;
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
-  const DEFAULT_PREFS = { mode: 'work', runtime: 'local', workspace: '', permission: 'FullAccess', model: '', reasoning: '', project: 'none', enterprise: false };
+  const DEFAULT_PREFS = { mode: 'work', runtime: 'local', workspace: '', permission: 'FullAccess', model: '', reasoning: '', project: 'none', enterprise: false, theme: 'system' };
   const LS_PREFS = 'dwg.prefs';
   const LS_RUNS = 'dwg.runs';
   const LS_META = 'dwg.sessionMeta';
@@ -42,6 +42,25 @@
   }
   function savePrefs() {
     try { localStorage.setItem(LS_PREFS, JSON.stringify(state.prefs)); } catch {}
+  }
+  const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function normalizeTheme(value) {
+    return value === 'light' || value === 'dark' ? value : 'system';
+  }
+  function resolvedTheme(value) {
+    const pref = normalizeTheme(value);
+    if (pref !== 'system') return pref;
+    return darkQuery && darkQuery.matches ? 'dark' : 'light';
+  }
+  function applyTheme() {
+    const pref = normalizeTheme(state.prefs.theme);
+    const resolved = resolvedTheme(pref);
+    const root = document.documentElement;
+    root.dataset.theme = pref;
+    root.dataset.resolvedTheme = resolved;
+    root.style.colorScheme = resolved;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', resolved === 'dark' ? '#121419' : '#ffffff');
   }
   function loadRuns() {
     try { return JSON.parse(localStorage.getItem(LS_RUNS) || '{}'); } catch { return {}; }
@@ -1147,10 +1166,22 @@
 
   function openSettings() {
     const info = state.info || {};
+    const originalTheme = normalizeTheme(state.prefs.theme);
+    let pendingTheme = originalTheme;
+    let saved = false;
     openModal({
       title: '设置',
       wide: true,
       bodyHtml: `
+        <div class="field">
+          <label class="field-label">外观</label>
+          <div class="seg-control" id="set-theme">
+            <button type="button" data-theme="system" class="${pendingTheme === 'system' ? 'on' : ''}">跟随系统</button>
+            <button type="button" data-theme="light" class="${pendingTheme === 'light' ? 'on' : ''}">浅色</button>
+            <button type="button" data-theme="dark" class="${pendingTheme === 'dark' ? 'on' : ''}">深色</button>
+          </div>
+          <div class="field-hint">默认跟随系统深浅色，系统切换时界面会自动更新。</div>
+        </div>
         <div class="field">
           <label class="field-label">默认本地工作目录</label>
           <div class="field-row"><input class="field-input" id="set-workspace" value="${esc(state.prefs.workspace || '')}" spellcheck="false"><button class="btn btn-ghost" id="set-browse" style="height:36px">浏览…</button></div>
@@ -1174,7 +1205,21 @@
           </div>
         </div>`,
       footHtml: `<button class="btn btn-danger" id="set-logout" style="margin-right:auto">${icon('logout')}退出登录</button><button class="btn btn-ghost" data-close>取消</button><button class="btn btn-primary" id="set-save">保存设置</button>`,
+      onClose() {
+        if (!saved && state.prefs.theme !== originalTheme) {
+          state.prefs.theme = originalTheme;
+          applyTheme();
+        }
+      },
       onMount(m, close) {
+        $$('#set-theme button', m).forEach(btn => {
+          btn.addEventListener('click', () => {
+            pendingTheme = normalizeTheme(btn.dataset.theme);
+            state.prefs.theme = pendingTheme;
+            applyTheme();
+            $$('#set-theme button', m).forEach(b => b.classList.toggle('on', b.dataset.theme === pendingTheme));
+          });
+        });
         $('#set-browse', m).addEventListener('click', () => {
           openDirPicker($('#set-workspace', m).value.trim(), dir => {
             const el = $('#set-workspace');
@@ -1186,7 +1231,10 @@
           const ws = $('#set-workspace', m).value.trim();
           state.prefs.workspace = ws;
           state.prefs.permission = $('#set-permission', m).value;
+          state.prefs.theme = pendingTheme;
+          saved = true;
           savePrefs();
+          applyTheme();
           close();
           updateComposer();
           toast('设置已保存', 'ok');
@@ -1526,6 +1574,12 @@
   }
 
   async function init() {
+    applyTheme();
+    if (darkQuery) {
+      const onSchemeChange = () => { if (normalizeTheme(state.prefs.theme) === 'system') applyTheme(); };
+      if (darkQuery.addEventListener) darkQuery.addEventListener('change', onSchemeChange);
+      else if (darkQuery.addListener) darkQuery.addListener(onSchemeChange);
+    }
     bindEvents();
     await refreshStatus();
     if (state.info && state.info.status && !state.info.status.loggedIn) pollLogin();

@@ -25,6 +25,16 @@
 | --- | --- |
 | ![菜单](docs/screenshots/11-menu.png) | ![登录](docs/screenshots/01-login.png) |
 
+### 深色模式
+
+| 欢迎页（深色） | 任务完成（深色） |
+| --- | --- |
+| ![深色欢迎页](docs/screenshots/dark-welcome.png) | ![深色完成](docs/screenshots/dark-done.png) |
+
+| 设置 · 外观选项 | 登录页（深色） |
+| --- | --- |
+| ![深色设置](docs/screenshots/dark-settings.png) | ![深色登录](docs/screenshots/dark-login.png) |
+
 > 以上截图由内置模拟 CLI 在开发环境中拍摄，只用于展示界面布局；真实豆包 CLI 的界面结构完全一致，只有回复内容不同。
 
 ## 为什么需要它
@@ -53,6 +63,7 @@
 | 停止任务 | 向 CLI 子进程发送 `SIGTERM`，2.5 秒后 `SIGKILL` | 状态标记为已取消 |
 | 富文本渲染 | 本地内置 `marked` + `DOMPurify` | 标题、列表、表格、引用、行内代码、代码块与一键复制 |
 | 独立应用窗口 | Chrome/Chromium/Edge `--app=URL` | 自动探测浏览器，只有 Firefox 时回退默认浏览器 |
+| 深浅色主题 | CSS 变量 + `prefers-color-scheme` | 默认「跟随系统」，系统切换时实时更新；设置中可手动选跟随系统 / 浅色 / 深色 |
 
 ### 与桌面端的差异
 
@@ -155,6 +166,7 @@ bash ~/.local/share/doubao-work-gui/start.sh stop
 6. 任务完成后：右侧渲染最终 Markdown 回复；回复内容来自 CLI 的 `result` 事件，复制按钮使用系统剪贴板。
 7. 继续对话：直接在同一会话继续发消息，后台使用 `--resume <会话ID>`。
 8. 会话菜单：侧栏每个会话右侧的「…」支持重命名、置顶、归档、删除；删除会真正调用 `doubao delete <id> --yes`。
+9. 外观：默认跟随系统深浅色，Linux 桌面切换深浅色主题时界面会自动跟着切换；也可以在「设置 → 外观」里固定为浅色或深色。
 
 ## 工作原理
 
@@ -186,7 +198,7 @@ bash ~/.local/share/doubao-work-gui/start.sh stop
 
 更多细节：
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：模块划分、作业状态机、事件解析、安全模型、设计取舍
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：模块划分、作业状态机、事件解析、深浅色主题、安全模型、设计取舍
 - [docs/CLI-CONTRACT.md](docs/CLI-CONTRACT.md)：实测的豆包 CLI 2.41.1 命令、输出 JSON 与 `stream-json` 事件契约
 - [docs/API.md](docs/API.md)：本地 HTTP API 一览与示例
 
@@ -257,6 +269,10 @@ CHROMIUM=/usr/bin/chromium BASE_URL=http://127.0.0.1:3791 SHOT_DIR=/tmp/doubao-s
 
 脚本依次覆盖：登录页 → 扫码登录 → 欢迎页 → 发送任务 → 全部允许确认框 → 执行中 → 完成 → 模型/权限/目录弹层 → 续聊 → 会话菜单，并输出 `NO_ERRORS` 表示没有浏览器控制台报错。
 
+### 验证深浅色主题
+
+在浏览器开发者工具（F12）的 Rendering 面板中切换 `prefers-color-scheme`，或在 Playwright 中调用 `page.emulateMedia({ colorScheme: 'dark' })`，应看到界面在不刷新页面的情况下即时切换；「设置 → 外观」选择「跟随系统 / 浅色 / 深色」后分别验证实时预览、取消还原和保存后刷新仍生效。
+
 ### 用真实 CLI 验证
 
 ```bash
@@ -289,6 +305,7 @@ curl http://127.0.0.1:3794/api/status   # 应返回 cliVersion、cliPath、logge
 ## 已知限制
 
 - 仅支持 Linux 与 CLI 2.41.x；不保证与后续 CLI 版本的事件格式兼容
+- 主题只支持浅色、深色与跟随系统，没有定时或按日出日落自动切换
 - 实时任务进度保存在服务进程内存，服务重启后无法恢复正在运行的任务
 - 没有多用户、远程访问、鉴权设计，定位是单机个人工具
 - 不提供云电脑/项目/用量/附件等 CLI 本身没有的能力

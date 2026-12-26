@@ -1,6 +1,6 @@
 {
   "name": "doubao-work-gui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Linux 上豆包 CLI（@bytedance/doubao-cli 2.41.x）的本地图形界面",
   "license": "MIT",
