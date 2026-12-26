@@ -1,0 +1,19 @@
+{
+  "name": "doubao-work-gui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Linux 上豆包 CLI（@bytedance/doubao-cli 2.41.x）的本地图形界面",
+  "license": "MIT",
+  "author": "scpchen",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/scpchen/doubao-work-gui.git"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "mock": "DOUBAO_CLI_BIN=./tools/mock-cli/doubao DOUBAO_GUI_DATA=/tmp/doubao-dev-data DOUBAO_GUI_PORT=3791 node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

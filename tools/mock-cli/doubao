@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+(async () => {
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const zlib = require('zlib');
+const STATE = process.env.DOUBAO_MOCK_STATE || path.join(os.tmpdir(), 'doubao-mock-state.json');
+const load = () => { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { return { loggedIn: false, sessions: [] }; } };
+const save = s => fs.writeFileSync(STATE, JSON.stringify(s, null, 2));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function png(file) {
+  const w = 37, h = 37, raw = Buffer.alloc((w + 1) * h);
+  for (let y = 0; y < h; y++) {
+    raw[y * (w + 1)] = 0;
+    for (let x = 0; x < w; x++) {
+      const finder = (x < 8 && y < 8) || (x >= w - 8 && y < 8) || (x < 8 && y >= h - 8);
+      const v = finder ? ((x + y) % 2 === 0 ? 0 : 255) : (((x * 7 + y * 13) % 5) < 2 ? 0 : 255);
+      raw[y * (w + 1) + 1 + x] = v;
+    }
+  }
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const crcTable = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcTable[n] = c >>> 0; }
+    let crc = 0xffffffff; for (const b of body) crc = crcTable[(crc ^ b) & 0xff] ^ (crc >>> 8);
+    const crcBuf = Buffer.alloc(4); crcBuf.writeUInt32BE((crc ^ 0xffffffff) >>> 0);
+    return Buffer.concat([len, body, crcBuf]);
+  };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 0;
+  const out = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+  fs.writeFileSync(file, out);
+}
+function arg(name) { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : ''; }
+const args = process.argv.slice(2);
+const s = load();
+const requireLogin = () => { if (!s.loggedIn) { process.stderr.write('login_required: 需要登录，请在终端运行 doubao login 后重新启动 CLI。\n'); process.exit(4); } };
+if (args[0] === '--version' || args[0] === '-v') { console.log('doubao 2.41.1'); process.exit(0); }
+if (args[0] === '--help' || args[0] === '-h') { console.log('用法：doubao [选项]'); process.exit(0); }
+if (args[0] === 'auth' && args[1] === 'status') {
+  if (s.loggedIn) { console.log('已登录账号：sophist@example.com'); process.exit(0); }
+  process.stderr.write('login_required: 当前未登录，请运行 `doubao login` 登录\n'); process.exit(4);
+}
+if (args[0] === 'logout') { s.loggedIn = false; save(s); console.log('已退出登录'); process.exit(0); }
+if (args[0] === 'login') {
+  const file = path.join(os.tmpdir(), `doubao-mock-qr-${Date.now()}.png`);
+  png(file);
+  console.log(file);
+  console.error('请使用豆包 App 扫描二维码登录...');
+  await sleep(3800);
+  s.loggedIn = true; save(s);
+  try { fs.unlinkSync(file); } catch {}
+  console.log('登录成功');
+  process.exit(0);
+}
+requireLogin();
+if (args[0] === 'model' && args[1] === 'list') {
+  console.log(JSON.stringify({ ok: true, result: { type: 'model_list', models: [
+    { id: 'doubao-pro', name: 'Doubao Pro', is_default: true, efforts: ['low', 'medium', 'high', 'max'], default_effort: 'medium' },
+    { id: 'doubao-pro-fast', name: 'Doubao Pro Fast', is_default: false, efforts: ['none', 'low', 'medium', 'high'], default_effort: 'low' }
+  ] } }, null, 2));
+  process.exit(0);
+}
+if (args[0] === '--list') {
+  const rows = s.sessions.slice().sort((a, b) => b.updatedAt - a.updatedAt).map(x => ({ session_id: x.id, title: x.title, updated_at: new Date(x.updatedAt).toISOString(), cwd: x.cwd }));
+  console.log(JSON.stringify({ ok: true, result: { type: 'session_list', count: rows.length, sessions: rows, has_more: false } }, null, 2));
+  process.exit(0);
+}
+if (args[0] === '--export') {
+  const x = s.sessions.find(v => v.id === args[1]);
+  if (!x) { process.stderr.write(`invalid_arguments: 会话不存在：${args[1]}\n`); process.exit(1); }
+  console.log(JSON.stringify(x.pairs));
+  process.exit(0);
+}
+if (args[0] === 'rename') {
+  const x = s.sessions.find(v => v.id === args[1]);
+  if (!x) { process.stderr.write('invalid_arguments: 会话不存在\n'); process.exit(1); }
+  x.title = args[2]; save(s); console.log('已重命名'); process.exit(0);
+}
+if (args[0] === 'delete') {
+  s.sessions = s.sessions.filter(v => v.id !== args[1]); save(s); console.log('已删除'); process.exit(0);
+}
+const pi = args.indexOf('-p');
+const message = pi >= 0 ? args[pi + 1] : '';
+const resumeIdx = args.indexOf('--resume');
+const resumeId = resumeIdx >= 0 ? args[resumeIdx + 1] : '';
+const cwd = arg('-C') || path.join(os.homedir(), 'Doubao');
+const model = arg('--model') || 'doubao-pro';
+const effort = arg('--effort') || '';
+const permission = arg('--permission-mode') || 'ask_risky';
+const slow = /慢|详细/.test(message);
+const delay = slow ? 4200 : 650;
+let session = resumeId ? s.sessions.find(v => v.id === resumeId) : null;
+if (!session) {
+  session = { id: String(Date.now()).padEnd(16, '0').slice(0, 16), title: message.replace(/\s+/g, ' ').slice(0, 20), cwd, updatedAt: Date.now(), pairs: [] };
+  s.sessions.push(session);
+}
+const emit = ev => process.stdout.write(JSON.stringify(ev) + '\n');
+await sleep(160);
+emit({ type: 'system', subtype: 'init', session_id: session.id });
+const progressText = '正在分析任务并准备执行步骤…';
+for (const ch of progressText.match(/.{1,4}/g)) { emit({ type: 'stream_event', session_id: session.id, message_id: `m-${Date.now()}`, event: { type: 'content_block_delta', delta: { type: 'text_delta', text: ch } } }); await sleep(40); }
+await sleep(delay);
+emit({ type: 'assistant', session_id: session.id, message: { id: 'm1', role: 'assistant', content: [{ type: 'tool_use', id: 't1', name: 'read_file', input: { path: cwd } }] } });
+await sleep(delay);
+const toolFail = /错误工具/.test(message);
+emit({ type: 'user', session_id: session.id, message: { id: `m1:tool_result:t1`, role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', is_error: toolFail, content: 'ok' }] } });
+await sleep(delay);
+if (/失败/.test(message)) {
+  emit({ type: 'result', subtype: 'error_during_execution', is_error: true, session_id: session.id, errors: ['模拟任务执行失败：请检查工作目录权限'], error: { code: 'internal_error' } });
+  process.exit(0);
+}
+const reply = `已完成任务：**${message}**
+
+### 处理结果
+
+| 项目 | 说明 |
+| --- | --- |
+| 工作目录 | \`${cwd}\` |
+| 模型 | ${model}${effort ? ' · 推理 ' + effort : ''} |
+| 权限策略 | ${permission} |
+
+1. 扫描并读取了工作区中的文件
+2. 分析了内容并生成结果
+3. 将产物保存到工作目录
+
+\`\`\`python
+from pathlib import Path
+files = sorted(Path('.').glob('**/*'))
+print(len(files), '个文件')
+\`\`\`
+
+如需继续调整，直接发送下一条消息即可。`;
+const mid = `m-${Date.now()}`;
+for (const ch of reply.match(/[\s\S]{1,10}/g)) { emit({ type: 'stream_event', session_id: session.id, message_id: mid, event: { type: 'content_block_delta', delta: { type: 'text_delta', text: ch } } }); await sleep(18); }
+emit({ type: 'assistant', session_id: session.id, message: { id: mid, role: 'assistant', content: [{ type: 'text', text: reply }] } });
+const result = { type: 'result', subtype: 'success', is_error: false, session_id: session.id, result: { type: 'text', content: reply }, message_id: mid };
+if (/权限/.test(message)) result.permission_denials = [{ tool_name: 'bash', tool_use_id: 't2', prompt: '需要执行命令' }];
+session.updatedAt = Date.now();
+session.pairs.push({ query: message, response: reply });
+save(s);
+emit(result);
+process.exit(0);
+
+})();

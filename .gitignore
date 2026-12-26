@@ -1,0 +1,12 @@
+server.log
+*.log
+server.pid
+*.pid
+sessions-meta.json
+browser-profile/
+uploads/
+node_modules/
+package-lock.json
+.DS_Store
+Thumbs.db
+*.tgz

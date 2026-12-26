@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>豆包工作 · Linux</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234d7cff'/%3E%3Cstop offset='1' stop-color='%237a5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M18 22c0-4 3-7 7-7h14c4 0 7 3 7 7v11c0 4-3 7-7 7H31l-8 7v-7h-1c-2 0-4-2-4-4z' fill='white'/%3E%3Ccircle cx='27' cy='28' r='2.6' fill='%235b6cff'/%3E%3Ccircle cx='37' cy='28' r='2.6' fill='%235b6cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.5 4.5 0 0 0 7 18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 19h19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h4l2 2.5h6A2.5 2.5 0 0 1 20.5 10v7A2.5 2.5 0 0 1 18 19.5H6A2.5 2.5 0 0 1 3.5 17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.8v5.4c0 4.4-2.9 7.6-7 8.8-4.1-1.2-7-4.4-7-8.8V6.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.4 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor" opacity=".7"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 12.5l8 4.2 8-4.2M4 16.5l8 4.2 8-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.4 3.4 0 0 1 4.8 4.8l-8.4 8.4a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l.8-4.2L16.2 4.4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.2 19.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3zM12 14v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 9v9A1.5 1.5 0 0 0 7 19.5h10a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5l1.6 1-1.8 3.1-1.8-.7a7.6 7.6 0 0 1-1.8 1l-.3 1.9h-3.6l-.3-1.9a7.6 7.6 0 0 1-1.8-1l-1.8.7L6 14.5l1.6-1a7.5 7.5 0 0 1 0-2.1L6 10.4l1.8-3.1 1.8.7a7.6 7.6 0 0 1 1.8-1l.3-1.9h3.6l.3 1.9a7.6 7.6 0 0 1 1.8 1l1.8-.7 1.8 3.1-1.6 1a7.5 7.5 0 0 1 0 2.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M14 8l4 4-4 4M18 12H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3.5h7.5L18.5 8v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 3.5V8h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 12h17M12 3.5c2.6 2.4 4 5.2 4 8.5s-1.4 6.1-4 8.5c-2.6-2.4-4-5.2-4-8.5s1.4-6.1 4-8.5z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 7.8v.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.8h6V7M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-unpin" viewBox="0 0 24 24"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3zM12 14v6M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div id="app">
+  <aside id="sidebar">
+    <div class="side-head">
+      <div class="brand">
+        <span class="logo-badge logo-sm">
+          <svg viewBox="0 0 64 64"><path d="M18 22c0-4 3-7 7-7h14c4 0 7 3 7 7v11c0 4-3 7-7 7H31l-8 7v-7h-1c-2 0-4-2-4-4z" fill="#fff"/><circle cx="27" cy="28" r="2.6" fill="#5b6cff"/><circle cx="37" cy="28" r="2.6" fill="#5b6cff"/></svg>
+        </span>
+        <div class="brand-text">
+          <div class="brand-name">豆包工作</div>
+          <div class="brand-sub">Linux 终端版</div>
+        </div>
+      </div>
+      <button id="btn-side-collapse" class="icon-btn" title="收起侧栏"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+    <button id="new-task" class="new-task"><svg class="ic"><use href="#i-plus"/></svg><span>新建任务</span><kbd>Ctrl N</kbd></button>
+    <div class="search-wrap">
+      <svg class="ic"><use href="#i-search"/></svg>
+      <input id="session-search" type="text" placeholder="搜索历史会话" autocomplete="off">
+    </div>
+    <div class="side-scroll">
+      <div class="side-label"><span>会话</span><span id="session-count"></span></div>
+      <div id="session-list"></div>
+      <div id="archived-wrap" class="archived-wrap hidden">
+        <button id="toggle-archived" class="text-btn"><svg class="ic ic-sm"><use href="#i-archive"/></svg>已归档会话</button>
+        <div id="archived-list"></div>
+      </div>
+    </div>
+    <div class="side-foot">
+      <div class="account" id="account-box">
+        <span class="avatar" id="acc-avatar">豆</span>
+        <div class="acc-info">
+          <div class="acc-name" id="acc-name">未登录</div>
+          <div class="acc-sub" id="acc-sub">点击登录豆包账号</div>
+        </div>
+      </div>
+      <div class="foot-actions">
+        <button id="btn-usage" class="icon-btn" title="用量"><svg class="ic"><use href="#i-chart"/></svg></button>
+        <button id="btn-settings" class="icon-btn" title="设置"><svg class="ic"><use href="#i-settings"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <button id="btn-menu" class="icon-btn menu-btn" title="菜单"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div class="top-title">
+        <div id="chat-title">新任务</div>
+        <div id="chat-badges" class="chat-badges"></div>
+      </div>
+      <div class="top-right">
+        <span id="conn-pill" class="conn-pill"><span class="dot"></span><span id="conn-text">连接中</span></span>
+      </div>
+    </header>
+
+    <section id="chat-scroll">
+      <div id="welcome">
+        <div class="orb-wrap">
+          <span class="logo-badge logo-xl">
+            <svg viewBox="0 0 64 64"><path d="M18 22c0-4 3-7 7-7h14c4 0 7 3 7 7v11c0 4-3 7-7 7H31l-8 7v-7h-1c-2 0-4-2-4-4z" fill="#fff"/><circle cx="27" cy="28" r="2.6" fill="#5b6cff"/><circle cx="37" cy="28" r="2.6" fill="#5b6cff"/></svg>
+          </span>
+        </div>
+        <h1>嗨，今天想让我帮你做点什么？</h1>
+        <p class="welcome-sub">已连接本机豆包 CLI · 可以读写文件、运行命令、生成报告与文档</p>
+        <div class="suggest-grid" id="suggest-grid">
+          <button class="suggest-card" data-prompt="帮我看看当前工作目录里有哪些文件，并简单介绍一下它们的用途。" data-mode="work" data-runtime="local">
+            <span class="sg-icon sg-blue"><svg class="ic"><use href="#i-folder"/></svg></span>
+            <span class="sg-body"><b>梳理本地文件</b><em>读取工作目录并整理说明</em></span>
+          </button>
+          <button class="suggest-card" data-prompt="调研一下 2026 年 Linux 桌面发行版的趋势，整理成一份带来源的 Markdown 报告。" data-mode="work" data-runtime="local">
+            <span class="sg-icon sg-purple"><svg class="ic"><use href="#i-globe"/></svg></span>
+            <span class="sg-body"><b>联网深度调研</b><em>自动检索并输出带来源的报告</em></span>
+          </button>
+          <button class="suggest-card" data-prompt="帮我写一个 Python 脚本，统计指定目录下各类文件的数量和大小，并输出表格。" data-mode="work" data-runtime="local">
+            <span class="sg-icon sg-green"><svg class="ic"><use href="#i-sparkle"/></svg></span>
+            <span class="sg-body"><b>写代码 / 小工具</b><em>本地生成并直接运行验证</em></span>
+          </button>
+          <button class="suggest-card" data-prompt="把最近的工作内容整理成一份结构清晰的周报，包含本周成果、问题和下周计划。" data-mode="work" data-runtime="local">
+            <span class="sg-icon sg-orange"><svg class="ic"><use href="#i-file"/></svg></span>
+            <span class="sg-body"><b>写周报 / 做 PPT</b><em>直接产出可下载的文件</em></span>
+          </button>
+        </div>
+      </div>
+      <div id="messages" class="hidden"></div>
+    </section>
+
+    <div id="composer-dock">
+      <div id="composer">
+        <div id="attach-row" class="attach-row hidden"></div>
+        <textarea id="input" rows="1" placeholder="发消息或创建任务…"></textarea>
+        <div class="composer-toolbar">
+          <button id="pill-mode" class="pill" title="任务模式"></button>
+          <button id="pill-runtime" class="pill" title="运行环境"></button>
+          <button id="pill-workspace" class="pill pill-workspace hidden" title="本地工作目录"></button>
+          <button id="pill-permission" class="pill hidden" title="本地权限策略"></button>
+          <button id="pill-model" class="pill" title="模型与推理强度"></button>
+          <button id="pill-project" class="pill hidden" title="项目"></button>
+          <button id="btn-attach" class="icon-btn round-btn" title="添加附件"><svg class="ic"><use href="#i-paperclip"/></svg></button>
+          <span class="toolbar-spacer"></span>
+          <span id="send-hint" class="send-hint">Enter 发送 · Shift+Enter 换行</span>
+          <button id="btn-send" class="send-btn" title="发送" disabled><svg class="ic"><use href="#i-arrow-up"/></svg></button>
+        </div>
+      </div>
+      <div class="dock-foot">内容由 AI 生成，请仔细甄别 · 当前通过豆包 CLI 终端版运行</div>
+    </div>
+  </main>
+</div>
+
+<div id="popover" class="popover hidden"></div>
+<div id="modal-backdrop" class="modal-backdrop hidden"><div id="modal" class="modal" role="dialog" aria-modal="true"></div></div>
+<div id="login-overlay" class="login-overlay hidden"></div>
+<div id="toast-wrap" class="toast-wrap"></div>
+<input id="file-input" type="file" multiple hidden>
+
+<script src="/vendor/marked.umd.js"></script>
+<script src="/vendor/purify.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
