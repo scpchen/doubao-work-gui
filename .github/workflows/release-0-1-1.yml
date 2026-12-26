@@ -1,0 +1,33 @@
+name: release-0-1-1
+on:
+  push:
+    paths:
+      - '.github/workflows/release-0-1-1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import and release v0.1.1
+        env:
+          PKG_URL: https://aka.doubaocdn.com/s/ByLjIcg88m
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl -fL --retry 4 --retry-delay 5 --connect-timeout 20 -o /tmp/pkg.tgz "$PKG_URL"
+          tar -tzf /tmp/pkg.tgz >/dev/null
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          tar -xzf /tmp/pkg.tgz -C /tmp/pkg --strip-components=1
+          cp -a /tmp/pkg/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: light/dark theme follows system (v0.1.1)"
+          git push origin HEAD:main
+          git tag -f v0.1.1
+          git push -f origin v0.1.1
+          cp /tmp/pkg.tgz /tmp/doubao-work-gui-0.1.1.tar.gz
+          gh release create v0.1.1 /tmp/doubao-work-gui-0.1.1.tar.gz --title "v0.1.1" --notes-file CHANGELOG.md
